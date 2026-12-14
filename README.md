@@ -1,67 +1,53 @@
-# 小红书 AI 互动直播自动化系统
+# 小猫直播工作台 · Kitten Live Studio
 
-基于「**首尾帧对齐 AI 预制素材库 + 弹幕/礼物 DOM 采集 + 优先级队列调度 + 双 `<video>` 零黑屏无缝播放器**」方案实现，零外部 npm 依赖，开箱即用。
+<img src="./%E5%B0%81%E9%9D%A2.png" alt="小猫直播项目封面" width="300">
 
-## 目录结构
+用一只 AI 小三花做互动直播。观众在小红书发弹幕、点赞、关注或送礼，工作台收到事件后会安排小猫播放对应的预制动作。OBS 可以直接把竖屏播放器放进直播画面。
 
-```text
-xiaohongshu/
-├── server.js                      # 调度与静态/SSE 服务端（Node.js 零依赖）
-├── config/actions.json            # 弹幕指令、礼物映射、优先级与冷却配置
-├── src/scheduler.js               # 优先级队列、防刷屏冷却、点赞累计与状态机
-├── public/
-│   ├── player.html / .js / .css   # OBS 浏览器源（1080x1920 双 <video> 无缝切换）
-│   ├── control.html               # 直播中控台（实时预览、快捷键测试、队列/贴纸控制）
-│   └── assets/
-│       ├── anchor.png             # 9:16 基准底图（由 IMG Switch 生成）
-│       ├── clips/                 # 首尾帧对齐的 .mp4 动作视频片段
-│       └── audio/ambient.mp3      # 可选：常驻烤肉滋滋声环境底噪
-├── collector/
-│   └── xhs-tampermonkey.user.js   # 小红书直播间/中控台弹幕礼物采集油猴脚本
-├── prompts/anchor.txt             # 基准底图生图提示词
-├── scripts/
-│   ├── generate-anchor.sh         # 调用 IMG Switch 中转生图并同步到 anchor.png
-│   └── check-assets.js            # 检查当前素材就绪进度
-└── docs/video-prompts.md          # 各动作首尾帧对齐视频生成提示词库
-```
+## 小猫能做什么
 
-## 快速开始
+| 观众操作 | 小猫动作 |
+| --- | --- |
+| 发弹幕 `666` 或「布丁」 | 吃布丁 |
+| 点赞达到配置阈值，或发弹幕「橙汁」 | 喝橙汁 |
+| 关注主播，或发弹幕「跳舞」 | 跳扭扭发财舞 |
+| 送出礼物 | 吃牛肉串，优先于普通互动排队 |
 
-### 1. 生成 9:16 基准底图（走 IMG Switch 中转生图）
-先确认 **IMG Switch** 中的中转源 API Key 有效，然后运行：
+中控台可以模拟互动、查看播放队列、跳过当前动作、清空队列，以及控制互动菜单、感谢提示和 AI 演绎声明。动作、关键词、优先级和冷却时间可在 [config/actions.json](config/actions.json) 配置。播放器使用双视频缓冲预加载下一段，并在互动结束后回到待机画面。
+
+## 1. 启动并试播
+
+需要 Node.js 18 或更高版本。项目没有外部 npm 依赖，克隆后即可启动演示。
 
 ```bash
-npm run gen:anchor
-```
-
-生成成功后会自动复制到 `public/assets/anchor.png`。
-
-### 2. 制作首尾帧对齐视频素材
-打开 [docs/video-prompts.md](docs/video-prompts.md)，使用同一张 `public/assets/anchor.png` 同时作为**首帧与尾帧**，在可灵 / 即梦 / 海螺 / Wan2.2 中批量生成 `idle.mp4`、`feed.mp4`、`water.mp4`、`cake.mp4`、`kimchi.mp4`、`dance.mp4` 等片段，放入 `public/assets/clips/`。
-
-可随时运行以下命令检查素材进度：
-```bash
-npm run check:assets
-```
-
-> 即使尚未放入任何 `.mp4`，系统也会自动以**演示模式**运行，方便你先验证整套触发与排队流程。
-
-### 3. 启动本地服务并测试
-```bash
+git clone https://github.com/Chris-haha/kitten-live-studio.git
+cd kitten-live-studio
 npm start
 ```
-- **直播中控台**：打开 `http://127.0.0.1:3000/control`，可按键盘 `1-9` 或输入 `666/777/888` 测试队列插队、防刷屏和画面切换。
-- **纯净播放器（OBS 源）**：`http://127.0.0.1:3000/`
 
-### 4. 接入小红书弹幕/礼物采集
-1. 浏览器安装 **Tampermonkey（油猴）** 扩展。
-2. 新建脚本，粘贴 [collector/xhs-tampermonkey.user.js](collector/xhs-tampermonkey.user.js) 并保存。
-3. 打开小红书网页直播间或主播中控台，左下角出现绿色状态条「监听评论区中」即接通。
+| 页面 | 地址 |
+| --- | --- |
+| 直播播放器 | [http://127.0.0.1:3000/](http://127.0.0.1:3000/) |
+| 直播中控台 | [http://127.0.0.1:3000/control](http://127.0.0.1:3000/control) |
 
-### 5. 配置 OBS 推流到小红书直播伴侣
-1. 在 OBS 中新建 **浏览器源（Browser Source）**：
-   - URL：`http://127.0.0.1:3000/`
-   - 宽：`1080`，高：`1920`
-   - 勾选 **「通过 OBS 控制音频」**
-2. 通过 OBS 虚拟摄像头或直接推流接入小红书直播伴侣。
-3. **合规提醒**：开播时务必在小红书直播设置中勾选官方的 **「AI 虚拟演绎」** 声明，并在中控台保持开启「动态感谢浮层」和「右下角 AI 演绎声明」。
+同时打开两个页面。在中控台的弹幕输入框输入 `666`，点击「发弹幕」，播放器应显示「正在演绎：吃布丁」，然后回到待机。
+
+刚克隆时，缺少视频片段的动作会显示演示画面。要换成自己的小猫画面，将竖屏基准图保存为 `public/assets/anchor.png`，把 `idle.mp4`、`cake.mp4`、`water.mp4`、`dance.mp4`、`feed.mp4` 放进 `public/assets/clips/`。也可以添加 `idle-active.mp4` 参与待机轮播。运行 `npm run check:assets` 查看片段是否就绪。制作动作视频时，可以用同一张基准图做首帧和尾帧，让画面衔接更自然。[视频制作提示词](docs/video-prompts.md)
+
+如需用项目脚本生成基准图，可复制 [`.env.example`](.env.example) 为 `.env`，填写生图服务地址和 API Key，再运行 `npm run gen:anchor`。
+
+## 2. 接入小红书弹幕
+
+1. 保持本地服务运行。在用于打开小红书的浏览器中安装 Tampermonkey（油猴）。
+2. 在 Tampermonkey 中新建脚本，打开 [小红书采集脚本](collector/xhs-tampermonkey.user.js)，复制完整源码并保存启用。
+3. 打开或刷新小红书网页直播间或主播中控台，等评论区加载。左下角出现「监听评论区中」，表示脚本已找到评论区。
+4. 在小红书评论区实际发送一条新的 `666`。检查采集状态条的「已推」计数是否增加，并确认本地播放器或中控台预览触发了吃布丁。
+
+脚本读取网页中新出现的评论和互动提示。若状态持续显示「未找到评论区」，先确认评论区已经加载、脚本已启用。若显示连接失败，检查本地服务和脚本中的 `API_URL`，默认是 `http://127.0.0.1:3000/api/event`。点击状态条会发送内置的 `888` 测试消息，可以用来检查连接；要验证默认动作，请在评论区发送 `666`。
+
+## 3. 把小猫画面加进 OBS
+
+1. 在与工作台同一台电脑上打开 OBS Studio，将直播场景的画布设为 `1080 × 1920`。
+2. 在场景的「来源」里点击「+」，添加「浏览器」。保持「本地文件」关闭，URL 填 `http://127.0.0.1:3000/`，宽度填 `1080`，高度填 `1920`。如果要从 OBS 混音器调节小猫画面的声音，勾选「通过 OBS 控制音频」。[OBS 浏览器源说明](https://obsproject.com/kb/browser-source)
+3. 从中控台再发一次 `666`，确认 OBS 预览里能看到动作和返回待机的过程。需要直播时，可启动 OBS 虚拟摄像机，并在小红书直播伴侣中选择 OBS Virtual Camera 作为画面来源。
+4. 开播前检查竖屏画面、声音和 AI 演绎标识。使用 OBS 虚拟摄像机时，声音请在直播伴侣中单独选源并试听。
