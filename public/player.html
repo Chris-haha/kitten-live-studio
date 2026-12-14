@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小红书 AI 互动直播播放器 (OBS 1080x1920)</title>
+  <link rel="stylesheet" href="/player.css" />
+</head>
+<body>
+  <div id="stage" class="stage">
+    <!-- Base anchor backdrop (always visible underneath so zero black frame ever appears) -->
+    <img id="anchorBg" class="media-layer anchor-bg" src="/assets/anchor-placeholder.svg" alt="Anchor Frame" />
+
+    <!-- Dual-buffer <video> elements for 0-latency seamless switching -->
+    <video id="videoA" class="media-layer video-layer" playsinline preload="auto"></video>
+    <video id="videoB" class="media-layer video-layer" playsinline preload="auto"></video>
+
+    <!-- Demo mode visual overlay (shown only when mp4 clip is not yet placed) -->
+    <div id="demoBadge" class="demo-badge hidden">
+      <div class="demo-emoji" id="demoEmoji">🍰</div>
+      <div class="demo-title" id="demoTitle">正在演示：小蛋糕</div>
+      <div class="demo-sub" id="demoSub">将 cake.mp4 放入 public/assets/clips/ 后自动切换真视频</div>
+      <div class="demo-progress-wrap"><div class="demo-progress-bar" id="demoProgressBar"></div></div>
+    </div>
+
+    <!-- Top-Left Interactive Command Menu -->
+    <aside id="menuPanel" class="menu-panel">
+      <div class="menu-section">
+        <div class="menu-list" id="freeMenuList"></div>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="menu-section">
+        <div class="menu-list" id="giftMenuList"></div>
+      </div>
+    </aside>
+
+    <!-- Dynamic Thank-You Toast -->
+    <div id="toastBox" class="toast-box hidden">
+      <span class="toast-emoji" id="toastEmoji">🎉</span>
+      <span class="toast-text" id="toastText"></span>
+    </div>
+
+    <!-- Bottom-Right Compliance Watermark -->
+    <div id="watermark" class="watermark">AI虚拟演绎 请勿模仿</div>
+
+    <!-- Optional debug HUD (?debug=1) -->
+    <div id="debugHud" class="debug-hud hidden"></div>
+
+    <!-- Continuous Ambient Audio (e.g. sizzling grill loop) -->
+    <audio id="ambientAudio" loop preload="auto"></audio>
+  </div>
+
+  <script src="/player.js"></script>
+</body>
+</html>

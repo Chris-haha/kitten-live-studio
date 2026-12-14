@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小红书 AI 直播中控台</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #0f1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .layout {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 360px 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    h2 { font-size: 15px; color: #8b949e; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .sub { font-size: 13px; color: #8b949e; margin-bottom: 16px; }
+    .preview-frame {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+    .preview-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      background: #21262d;
+      color: #e6edf3;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:hover { background: #30363d; border-color: #58a6ff; }
+    button:active { transform: scale(0.98); }
+    button.primary { background: #238636; border-color: #2ea043; }
+    button.primary:hover { background: #2ea043; }
+    button.danger { background: #da3633; border-color: #f85149; }
+    button.danger:hover { background: #f85149; }
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      text-align: left;
+    }
+    .action-btn .meta {
+      font-size: 12px;
+      color: #8b949e;
+      font-weight: 400;
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .badge-ok { color: #3fb950; }
+    .badge-miss { color: #d29922; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .val { font-size: 20px; font-weight: 800; color: #58a6ff; }
+    .stat .lbl { font-size: 12px; color: #8b949e; margin-top: 2px; }
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      font-size: 13px;
+    }
+    .queue-item.now {
+      border-color: #2ea043;
+      background: rgba(46, 160, 67, 0.12);
+    }
+    .toggle-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+    .hint { font-size: 12px; color: #8b949e; margin-top: 12px; line-height: 1.6; }
+    code { background: #21262d; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left: Zero-CPU Live Monitor Card (no duplicate video decoding!) -->
+    <div class="card">
+      <h1>📺 直播输出状态</h1>
+      <p class="sub">为避免双重解码导致卡顿，中控台不再重复播视频，请直接看无边框播放窗或小红书直播软件。</p>
+      <div class="preview-frame" style="position:relative; display:flex; align-items:center; justify-content:center;">
+        <img src="/assets/anchor.png" alt="anchor" style="width:100%; height:100%; object-fit:cover; opacity:0.55;" />
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center; background:rgba(0,0,0,0.38);">
+          <div id="liveBadgeEmoji" style="font-size:56px; margin-bottom:8px;">🐱</div>
+          <div id="liveBadgeNow" style="font-size:22px; font-weight:800; color:#ffe066;">待机呼吸</div>
+          <div id="liveBadgeUser" style="font-size:13px; color:#e6edf3; margin-top:6px;">无边框播放窗独立流畅运行中</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px; margin-bottom:0;">
+        <button onclick="sendControl('refresh_assets')" style="flex:1">刷新素材状态</button>
+      </div>
+    </div>
+
+    <!-- Center: Manual Triggers & Danmaku Simulator -->
+    <div class="card">
+      <h1>🎛️ 互动触发控制台</h1>
+      <p class="sub">支持键盘快捷键 <code>1-9</code> 快速测试，或模拟观众弹幕 / 礼物 / 点赞</p>
+
+      <div class="status-bar">
+        <div class="stat"><div class="val" id="statNow">-</div><div class="lbl">当前播放</div></div>
+        <div class="stat"><div class="val" id="statQueue">0</div><div class="lbl">排队数量</div></div>
+        <div class="stat"><div class="val" id="statLikes">0 / 50</div><div class="lbl">点赞进度</div></div>
+      </div>
+
+      <div class="row">
+        <input id="simUser" type="text" value="测试粉丝" placeholder="观众昵称" style="max-width:130px" />
+        <input id="simText" type="text" placeholder="输入弹幕（如 666 / 777 / 888）" />
+        <button class="primary" onclick="sendDanmaku()">发弹幕</button>
+        <button onclick="sendLikes(10)">+10 赞</button>
+        <button onclick="sendFollow()">+1 关注</button>
+      </div>
+
+      <h2><span>一键触发动作（高优礼物会自动插队）</span><span id="assetSummary"></span></h2>
+      <div class="btn-grid" id="actionGrid"></div>
+
+      <div class="hint">
+        提示：绿点 <code>MP4就绪</code> 表示已检测到对应视频文件；黄点 <code>演示模式</code> 表示尚未放入该片段，播放器会自动用基准图演示切换流程。
+      </div>
+    </div>
+
+    <!-- Right: Queue & Overlay Controls -->
+    <div class="card">
+      <h2>
+        <span>📋 播放队列</span>
+        <span style="display:flex; gap:6px;">
+          <button onclick="sendControl('skip')" style="padding:4px 10px; font-size:12px;">切下一条</button>
+          <button class="danger" onclick="sendControl('clear')" style="padding:4px 10px; font-size:12px;">清空</button>
+        </span>
+      </h2>
+      <div class="queue-list" id="queueList"></div>
+
+      <h2 style="margin-top:20px;">🎨 画面叠加与声音</h2>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <span>左上角指令菜单</span>
+          <input type="checkbox" id="optMenu" onchange="updateOverlay()" />
+        </label>
+        <label class="toggle-row">
+          <span>右下角 AI 演绎声明</span>
+          <input type="checkbox" id="optWatermark" onchange="updateOverlay()" />
+        </label>
+        <label class="toggle-row">
+          <span>动态感谢浮层（防录播判定）</span>
+          <input type="checkbox" id="optToast" onchange="updateOverlay()" />
+        </label>
+        <label class="toggle-row">
+          <span>浏览器语音播报感谢 (TTS)</span>
+          <input type="checkbox" id="optTts" onchange="updateOverlay()" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestState = null;
+
+    async function postJson(url, data) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      return res.json();
+    }
+
+    function getUser() {
+      return document.getElementById('simUser').value.trim() || '测试粉丝';
+    }
+
+    async function triggerAction(actionId) {
+      await postJson('/api/event', {
+        type: 'manual',
+        actionId,
+        user: getUser(),
+        force: true
+      });
+    }
+
+    async function sendDanmaku() {
+      const input = document.getElementById('simText');
+      const text = input.value.trim();
+      if (!text) return;
+      await postJson('/api/event', { type: 'danmaku', user: getUser(), text });
+      input.value = '';
+    }
+
+    async function sendLikes(count) {
+      await postJson('/api/event', { type: 'like', user: getUser(), count });
+    }
+
+    async function sendFollow() {
+      await postJson('/api/event', { type: 'follow', user: getUser() });
+    }
+
+    async function sendControl(command) {
+      await postJson('/api/control', { command });
+    }
+
+    async function updateOverlay() {
+      await postJson('/api/control', {
+        command: 'overlay',
+        overlay: {
+          showMenu: document.getElementById('optMenu').checked,
+          showWatermark: document.getElementById('optWatermark').checked,
+          showToast: document.getElementById('optToast').checked,
+          enableTts: document.getElementById('optTts').checked
+        }
+      });
+    }
+
+    function render(state) {
+      latestState = state;
+      document.getElementById('statNow').textContent = state.current?.label || '待机';
+      document.getElementById('statQueue').textContent = state.queue.length;
+      document.getElementById('statLikes').textContent = `${state.likeCounter} / ${state.likeThreshold}`;
+      const bEmoji = document.getElementById('liveBadgeEmoji');
+      const bNow = document.getElementById('liveBadgeNow');
+      const bUser = document.getElementById('liveBadgeUser');
+      if (bEmoji) bEmoji.textContent = state.current?.emoji || '🐱';
+      if (bNow) bNow.textContent = state.current?.label || '待机呼吸';
+      if (bUser) bUser.textContent = state.current?.actionId === 'idle' ? '待机循环中（零卡顿模式）' : `触发观众：${state.current.user}`;
+
+      const clips = state.assets?.clips || {};
+      const readyCount = Object.values(clips).filter((c) => c.exists).length;
+      const totalCount = Object.values(clips).length;
+      document.getElementById('assetSummary').textContent = `素材就绪 ${readyCount}/${totalCount}`;
+
+      const grid = document.getElementById('actionGrid');
+      grid.innerHTML = state.actions
+        .map((a, idx) => {
+          const exists = clips[a.id]?.exists;
+          const keyHint = idx < 9 ? `[${idx + 1}] ` : '';
+          return `
+            <button class="action-btn" onclick="triggerAction('${a.id}')">
+              <div>${keyHint}${a.emoji} ${a.label} <span style="color:#8b949e;font-size:12px;">(${a.triggerLabel})</span></div>
+              <div class="meta">
+                <span>优先级 ${a.priority} · ${a.clip}</span>
+                <span class="${exists ? 'badge-ok' : 'badge-miss'}">${exists ? '● MP4就绪' : '● 演示模式'}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      const qList = document.getElementById('queueList');
+      const items = [];
+      if (state.current) {
+        items.push(`
+          <div class="queue-item now">
+            <span>▶ ${state.current.emoji || '🐱'} ${state.current.label}</span>
+            <span style="color:#8b949e">${state.current.actionId === 'idle' ? '待机循环' : state.current.user}</span>
+          </div>
+        `);
+      }
+      if (state.queue.length === 0) {
+        items.push(`<div class="queue-item" style="color:#8b949e">队列为空，播放完当前片段后回到待机</div>`);
+      } else {
+        state.queue.forEach((job, i) => {
+          items.push(`
+            <div class="queue-item">
+              <span>#${i + 1} ${job.emoji} ${job.label} (P${job.priority})</span>
+              <span style="color:#8b949e">${job.user}</span>
+            </div>
+          `);
+        });
+      }
+      qList.innerHTML = items.join('');
+
+      if (state.overlay) {
+        document.getElementById('optMenu').checked = Boolean(state.overlay.showMenu);
+        document.getElementById('optWatermark').checked = Boolean(state.overlay.showWatermark);
+        document.getElementById('optToast').checked = Boolean(state.overlay.showToast);
+        document.getElementById('optTts').checked = Boolean(state.overlay.enableTts);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') {
+        if (e.key === 'Enter' && e.target.id === 'simText') sendDanmaku();
+        return;
+      }
+      const num = Number(e.key);
+      if (num >= 1 && num <= 9 && latestState?.actions?.[num - 1]) {
+        triggerAction(latestState.actions[num - 1].id);
+      }
+    });
+
+    const es = new EventSource('/api/stream');
+    es.addEventListener('init', (ev) => render(JSON.parse(ev.data)));
+    es.addEventListener('state', (ev) => render(JSON.parse(ev.data).state));
+  </script>
+</body>
+</html>

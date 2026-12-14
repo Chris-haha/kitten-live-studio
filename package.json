@@ -1,0 +1,16 @@
+{
+  "name": "xhs-ai-live-studio",
+  "version": "1.0.0",
+  "description": "小红书 AI 互动直播自动化系统：首尾帧对齐双缓冲无缝播放器 + 优先级队列调度 + 弹幕/礼物采集 + IMG Switch 基准图生成",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "player:window": "./scripts/XHSPlayerWindow http://127.0.0.1:3000/",
+    "gen:anchor": "node scripts/generate-anchor.js",
+    "gen:anchor:imgswitch": "bash scripts/generate-anchor.sh",
+    "check:assets": "node scripts/check-assets.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+.env
+.env.local
+generated/
+node_modules/
+.DS_Store
+public/assets/clips/*.mp4
+public/assets/audio/*.mp3
+public/assets/anchor.png

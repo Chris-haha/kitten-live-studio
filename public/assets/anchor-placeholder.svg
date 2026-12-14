@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b211b" />
+      <stop offset="60%" stop-color="#3d2c22" />
+      <stop offset="100%" stop-color="#1c1410" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#ffcf87" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ffcf87" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#bg)" />
+  <rect width="1080" height="1920" fill="url(#glow)" />
+
+  <!-- Cute stylized Ragdoll cat silhouette placeholder -->
+  <g transform="translate(540, 820)">
+    <!-- Ears -->
+    <polygon points="-185,-140 -145,-310 -35,-195" fill="#d9cfc4" />
+    <polygon points="185,-140 145,-310 35,-195" fill="#d9cfc4" />
+    <polygon points="-160,-155 -135,-270 -60,-195" fill="#f0b6b6" />
+    <polygon points="160,-155 135,-270 60,-195" fill="#f0b6b6" />
+    <!-- Body -->
+    <ellipse cx="0" cy="240" rx="260" ry="280" fill="#f4eee6" />
+    <!-- Head -->
+    <ellipse cx="0" cy="-40" rx="220" ry="190" fill="#f8f4ee" />
+    <!-- Mask patches -->
+    <ellipse cx="-105" cy="-65" rx="85" ry="70" fill="#b7aba0" opacity="0.55" />
+    <ellipse cx="105" cy="-65" rx="85" ry="70" fill="#b7aba0" opacity="0.55" />
+    <!-- Eyes -->
+    <circle cx="-85" cy="-55" r="32" fill="#4aa3df" />
+    <circle cx="85" cy="-55" r="32" fill="#4aa3df" />
+    <circle cx="-85" cy="-55" r="16" fill="#18222d" />
+    <circle cx="85" cy="-55" r="16" fill="#18222d" />
+    <circle cx="-95" cy="-65" r="8" fill="#ffffff" />
+    <circle cx="75" cy="-65" r="8" fill="#ffffff" />
+    <!-- Nose & Mouth -->
+    <polygon points="-16,-5 16,-5 0,14" fill="#f29aa0" />
+    <path d="M 0,14 Q -18,34 -36,20 M 0,14 Q 18,34 36,20" stroke="#7d675b" stroke-width="6" fill="none" stroke-linecap="round" />
+    <!-- Bib -->
+    <path d="M -150,145 Q 0,190 150,145 L 120,330 Q 0,390 -120,330 Z" fill="#f2dc9b" stroke="#d9be71" stroke-width="6" />
+    <text x="0" y="275" text-anchor="middle" font-size="64" font-weight="800" fill="#5c4732" font-family="sans-serif">干饭猫</text>
+  </g>
+
+  <!-- Tabletop BBQ Grill -->
+  <rect x="0" y="1310" width="1080" height="610" fill="#231914" />
+  <ellipse cx="540" cy="1470" rx="440" ry="130" fill="#17171a" stroke="#444" stroke-width="10" />
+  <text x="540" y="1485" text-anchor="middle" font-size="38" fill="#ffcf87" font-family="sans-serif">🔥 基准底图占位 · 运行 npm run gen:anchor 生成实景底图</text>
+</svg>

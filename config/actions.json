@@ -1,0 +1,96 @@
+{
+  "server": {
+    "port": 3000,
+    "host": "127.0.0.1"
+  },
+  "queue": {
+    "maxLength": 20,
+    "mergeDuplicateFreeCommands": false,
+    "likeThreshold": 1,
+    "likeActionId": "water",
+    "followActionId": "dance"
+  },
+  "overlay": {
+    "title": "互动点播菜单",
+    "watermark": "AI虚拟演绎 请勿模仿",
+    "footerText": "更多互动敬请期待",
+    "showMenu": true,
+    "showWatermark": true,
+    "showToast": false,
+    "enableTts": false,
+    "ambientVolume": 0.25
+  },
+  "idle": {
+    "id": "idle",
+    "label": "待机呼吸",
+    "clip": "idle.mp4",
+    "rotation": [
+      { "clip": "idle.mp4", "label": "待机呼吸", "weight": 3 },
+      { "clip": "idle-active.mp4", "label": "馋嘴歪头营业", "weight": 1 }
+    ],
+    "demoDurationMs": 5000,
+    "emoji": "🐱"
+  },
+  "actions": [
+    {
+      "id": "cake",
+      "category": "free",
+      "triggerLabel": "评论666",
+      "label": "吃布丁",
+      "emoji": "🍮",
+      "clip": "cake.mp4",
+      "priority": 20,
+      "cooldownSec": 2,
+      "demoDurationMs": 5000,
+      "keywords": ["666", "布丁", "吃布丁"],
+      "giftNames": [],
+      "toastTemplate": "感谢 {user} 请小三花吃布丁！",
+      "ttsTemplate": "感谢{user}请小三花吃布丁"
+    },
+    {
+      "id": "water",
+      "category": "like",
+      "triggerLabel": "点赞",
+      "label": "喝橙汁",
+      "emoji": "🍊",
+      "clip": "water.mp4",
+      "priority": 15,
+      "cooldownSec": 3,
+      "demoDurationMs": 5000,
+      "keywords": ["橙汁", "喝橙汁"],
+      "giftNames": [],
+      "toastTemplate": "点赞达标！{user} 请小三花喝橙汁",
+      "ttsTemplate": "谢谢大家点赞，小三花喝橙汁啦"
+    },
+    {
+      "id": "feed",
+      "category": "gift",
+      "triggerLabel": "任意礼物",
+      "label": "吃牛肉串",
+      "emoji": "🍢",
+      "clip": "feed.mp4",
+      "priority": 100,
+      "cooldownSec": 1,
+      "demoDurationMs": 10000,
+      "keywords": [],
+      "giftNames": ["小心心", "人气票", "棒棒糖", "玫瑰", "礼花", "皇冠"],
+      "toastTemplate": "感谢 {user} 投喂【{gift}】！奖励大串牛肉串！",
+      "ttsTemplate": "感谢{user}送出的礼物，小三花吃大串牛肉串啦"
+    },
+    {
+      "id": "dance",
+      "category": "follow",
+      "triggerLabel": "关注",
+      "label": "扭扭发财舞",
+      "emoji": "💃",
+      "clip": "dance.mp4",
+      "priority": 40,
+      "cooldownSec": 2,
+      "demoDurationMs": 5000,
+      "keywords": ["关注", "跳舞"],
+      "giftNames": [],
+      "toastTemplate": "感谢 {user} 关注主播！跳一段扭扭发财舞",
+      "ttsTemplate": "感谢{user}关注主播，扭扭发财舞安排上"
+    }
+  ]
+}
