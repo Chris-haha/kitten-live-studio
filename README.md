@@ -32,7 +32,7 @@ npm start
 
 同时打开两个页面。在中控台的弹幕输入框输入 `666`，点击「发弹幕」，播放器应显示「正在演绎：吃布丁」，然后回到待机。
 
-刚克隆时，缺少视频片段的动作会显示演示画面。要换成自己的小猫画面，将竖屏基准图保存为 `public/assets/anchor.png`，把 `idle.mp4`、`cake.mp4`、`water.mp4`、`dance.mp4`、`feed.mp4` 放进 `public/assets/clips/`。也可以添加 `idle-active.mp4` 参与待机轮播。运行 `npm run check:assets` 查看片段是否就绪。制作动作视频时，可以用同一张基准图做首帧和尾帧，让画面衔接更自然。[视频制作提示词](docs/video-prompts.md)
+仓库已包含当前小猫基准图和直播片段，克隆后可直接试播。缺少片段的动作会显示演示画面。要换成自己的小猫画面，将竖屏基准图保存为 `public/assets/anchor.png`，把 `idle.mp4`、`cake.mp4`、`water.mp4`、`dance.mp4`、`feed.mp4` 放进 `public/assets/clips/`。也可以添加 `idle-active.mp4` 参与待机轮播。运行 `npm run check:assets` 查看片段是否就绪。制作动作视频时，可以用同一张基准图做首帧和尾帧，让画面衔接更自然。[视频制作提示词](docs/video-prompts.md)
 
 如需用项目脚本生成基准图，可复制 [`.env.example`](.env.example) 为 `.env`，填写生图服务地址和 API Key，再运行 `npm run gen:anchor`。
 
