@@ -25,6 +25,7 @@ class LiveScheduler extends EventEmitter {
     this.overlay = { ...config.overlay };
     this.jobSeq = 1;
     this.idleTick = 0;
+    this.actionClipCursor = new Map();
 
     this.refreshAssetStatus();
     this.startIdle();
@@ -61,12 +62,16 @@ class LiveScheduler extends EventEmitter {
     };
 
     for (const action of this.config.actions) {
-      const exists = checkClip(action.clip);
+      const clipList = Array.isArray(action.clips) && action.clips.length > 0 ? action.clips : [action.clip];
+      const existing = clipList.filter((f) => checkClip(f));
+      const exists = existing.length > 0;
       clips[action.id] = {
         id: action.id,
-        clip: action.clip,
+        clip: existing[0] || clipList[0],
+        clips: clipList,
+        readyClips: existing,
         exists,
-        url: exists ? `/assets/clips/${action.clip}` : null
+        url: exists ? `/assets/clips/${existing[0]}` : null
       };
     }
 
@@ -112,9 +117,20 @@ class LiveScheduler extends EventEmitter {
   }
 
   makeJob(action, meta = {}) {
-    const clipInfo = this.assets.clips[action.id] || { exists: false, url: null };
-    const clipExists = 'overrideClipExists' in meta ? meta.overrideClipExists : clipInfo.exists;
-    const clipUrl = 'overrideClipUrl' in meta ? meta.overrideClipUrl : clipInfo.url;
+    const clipInfo = this.assets.clips[action.id] || { exists: false, url: null, readyClips: [] };
+    let chosenClip = action.clip;
+    let clipExists = 'overrideClipExists' in meta ? meta.overrideClipExists : clipInfo.exists;
+    let clipUrl = 'overrideClipUrl' in meta ? meta.overrideClipUrl : clipInfo.url;
+
+    // Support round-robin rotation across multiple clips for a single action (e.g. ["water.mp4", "crabstick.mp4"])
+    if (!('overrideClipUrl' in meta) && Array.isArray(clipInfo.readyClips) && clipInfo.readyClips.length > 1) {
+      const cur = this.actionClipCursor.get(action.id) || 0;
+      chosenClip = clipInfo.readyClips[cur % clipInfo.readyClips.length];
+      this.actionClipCursor.set(action.id, cur + 1);
+      clipExists = true;
+      clipUrl = `/assets/clips/${chosenClip}`;
+    }
+
     const user = (meta.user || '热心观众').trim();
     const gift = (meta.giftName || action.triggerLabel || '').trim();
     const formatTpl = (tpl) =>
@@ -130,7 +146,7 @@ class LiveScheduler extends EventEmitter {
       emoji: action.emoji || '✨',
       category: action.category || 'idle',
       priority: action.priority || 0,
-      clip: action.clip,
+      clip: chosenClip,
       clipExists,
       clipUrl,
       demoDurationMs: action.demoDurationMs || 4000,

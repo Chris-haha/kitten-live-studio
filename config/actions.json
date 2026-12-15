@@ -25,8 +25,10 @@
     "label": "待机呼吸",
     "clip": "idle.mp4",
     "rotation": [
-      { "clip": "idle.mp4", "label": "待机呼吸", "weight": 3 },
-      { "clip": "idle-active.mp4", "label": "馋嘴歪头营业", "weight": 1 }
+      { "clip": "idle.mp4", "label": "待机呼吸", "weight": 2 },
+      { "clip": "idle-active.mp4", "label": "馋嘴催投喂", "weight": 1 },
+      { "clip": "idle.mp4", "label": "待机呼吸", "weight": 2 },
+      { "clip": "idle-wave.mp4", "label": "歪头招手营业", "weight": 1 }
     ],
     "demoDurationMs": 5000,
     "emoji": "🐱"
@@ -48,34 +50,51 @@
       "ttsTemplate": "感谢{user}请小三花吃布丁"
     },
     {
+      "id": "lotus",
+      "category": "free",
+      "triggerLabel": "评论888",
+      "label": "吃藕片",
+      "emoji": "🪷",
+      "clip": "lotus.mp4",
+      "priority": 20,
+      "cooldownSec": 2,
+      "demoDurationMs": 10000,
+      "keywords": ["888", "藕片", "吃藕片"],
+      "giftNames": [],
+      "toastTemplate": "感谢 {user} 请小三花吃脆藕片！",
+      "ttsTemplate": "感谢{user}请小三花吃藕片"
+    },
+    {
       "id": "water",
       "category": "like",
       "triggerLabel": "点赞",
-      "label": "喝橙汁",
+      "label": "喝橙汁/吃蟹柳",
       "emoji": "🍊",
       "clip": "water.mp4",
+      "clips": ["water.mp4", "crabstick.mp4"],
       "priority": 15,
       "cooldownSec": 3,
       "demoDurationMs": 5000,
-      "keywords": ["橙汁", "喝橙汁"],
+      "keywords": ["橙汁", "喝橙汁", "蟹柳", "吃蟹柳"],
       "giftNames": [],
-      "toastTemplate": "点赞达标！{user} 请小三花喝橙汁",
-      "ttsTemplate": "谢谢大家点赞，小三花喝橙汁啦"
+      "toastTemplate": "感谢 {user} 点赞！小三花喝橙汁/吃蟹柳啦",
+      "ttsTemplate": "谢谢大家点赞"
     },
     {
       "id": "feed",
       "category": "gift",
       "triggerLabel": "任意礼物",
-      "label": "吃牛肉串",
+      "label": "吃牛肉串/双猫舞",
       "emoji": "🍢",
       "clip": "feed.mp4",
+      "clips": ["feed.mp4", "dual-dance.mp4"],
       "priority": 100,
       "cooldownSec": 1,
       "demoDurationMs": 10000,
       "keywords": [],
       "giftNames": ["小心心", "人气票", "棒棒糖", "玫瑰", "礼花", "皇冠"],
-      "toastTemplate": "感谢 {user} 投喂【{gift}】！奖励大串牛肉串！",
-      "ttsTemplate": "感谢{user}送出的礼物，小三花吃大串牛肉串啦"
+      "toastTemplate": "感谢 {user} 投喂【{gift}】！大餐/双猫舞安排！",
+      "ttsTemplate": "感谢{user}送出的礼物"
     },
     {
       "id": "dance",
